@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support Ubefone (non officiel)</title>
+  <meta
+    name="description"
+    content="Support Ubefone non officiel est un chatbot d'aide pour orienter les demandes autour des services Ubefone."
+  />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #edf5ff;
+      --ink: #0b1f3a;
+      --muted: #5c6f87;
+      --panel: #ffffff;
+      --line: #dbe3ee;
+      --user: #0757d8;
+      --bot: #eaf3ff;
+      --bot-ink: #123a66;
+      --accent: #2f80ed;
+      --danger: #b91c1c;
+      --shadow: 0 26px 80px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(135deg, rgba(7, 87, 216, 0.16), transparent 32%),
+        linear-gradient(315deg, rgba(47, 128, 237, 0.14), transparent 34%),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #0757d8, #0b1f3a);
+      color: white;
+      font-weight: 900;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .status[data-state="ready"] .status-dot {
+      background: #0757d8;
+    }
+
+    .status[data-state="error"] .status-dot {
+      background: var(--danger);
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(360px, 1.1fr);
+      gap: 30px;
+      align-items: stretch;
+    }
+
+    .intro {
+      align-self: center;
+      padding: 18px 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      color: #0757d8;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #0757d8;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(44px, 8vw, 88px);
+      line-height: 0.94;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 620px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 19px;
+      line-height: 1.65;
+    }
+
+    .points {
+      display: grid;
+      gap: 12px;
+      max-width: 560px;
+      margin-top: 30px;
+    }
+
+    .point {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      color: #334155;
+    }
+
+    .point span:first-child {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 24px;
+      background: white;
+      border: 1px solid var(--line);
+      color: #0757d8;
+      font-weight: 900;
+    }
+
+    .chat-card {
+      min-height: 640px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(219, 227, 238, 0.95);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      backdrop-filter: blur(14px);
+    }
+
+    .chat-head {
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .chat-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #0f766e;
+      color: white;
+      font-weight: 900;
+    }
+
+    .chat-title strong {
+      display: block;
+      font-size: 16px;
+    }
+
+    .chat-title span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .clear {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      color: var(--muted);
+      padding: 9px 12px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .messages {
+      min-height: 0;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      max-width: 82%;
+      border-radius: 8px;
+      padding: 12px 14px;
+      line-height: 1.48;
+      font-size: 15px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message.bot {
+      align-self: flex-start;
+      background: var(--bot);
+      color: var(--bot-ink);
+      border: 1px solid #cfe2ff;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: var(--user);
+      color: white;
+    }
+
+    .message.system {
+      max-width: 100%;
+      align-self: center;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 0;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .typing {
+      width: fit-content;
+      min-width: 72px;
+    }
+
+    .typing::after {
+      content: "...";
+      letter-spacing: 2px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 16px;
+      border-top: 1px solid var(--line);
+      background: rgba(248, 250, 252, 0.82);
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 14px;
+      font: inherit;
+      color: var(--ink);
+      outline: none;
+      background: white;
+    }
+
+    input:focus {
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .send {
+      min-width: 112px;
+      border: 0;
+      border-radius: 8px;
+      background: #0757d8;
+      color: white;
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 18px;
+    }
+
+    .send:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        align-items: flex-start;
+      }
+
+      main {
+        grid-template-columns: 1fr;
+        padding-top: 10px;
+      }
+
+      .chat-card {
+        min-height: 600px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .status {
+        display: none;
+      }
+
+      .chat-card {
+        min-height: 620px;
+      }
+
+      .message {
+        max-width: 94%;
+      }
+
+      form {
+        grid-template-columns: 1fr;
+      }
+
+      .send {
+        min-height: 46px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <div class="mark">U</div>
+        <span>Support Ubefone</span>
+      </div>
+      <div class="status" id="status" data-state="idle">
+        <span class="status-dot"></span>
+        <span id="statusText">Pret</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow">Support non officiel</div>
+        <h1>Support Ubefone</h1>
+        <p class="lead">
+          Un assistant texte pour aider a comprendre les services Ubefone,
+          orienter les demandes et repondre aux questions courantes.
+        </p>
+        <div class="points">
+          <div class="point">
+            <span>1</span>
+            <div>Aide rapide sur les questions courantes autour d'Ubefone.</div>
+          </div>
+          <div class="point">
+            <span>2</span>
+            <div>Conversation texte simple, claire et disponible depuis une URL.</div>
+          </div>
+          <div class="point">
+            <span>3</span>
+            <div>Prototype non officiel, pense pour presenter un assistant support IA.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chat-card" aria-label="Chat support Ubefone non officiel">
+        <div class="chat-head">
+          <div class="chat-title">
+            <div class="avatar">U</div>
+            <div>
+              <strong>Support Ubefone</strong>
+              <span>Assistant non officiel</span>
+            </div>
+          </div>
+          <button class="clear" type="button" id="resetButton">Reinitialiser</button>
+        </div>
+
+        <div class="messages" id="messages" aria-live="polite"></div>
+
+        <form id="chatForm">
+          <input
+            id="userInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Posez votre question sur Ubefone..."
+            aria-label="Message"
+          />
+          <button class="send" id="sendButton" type="submit">Envoyer</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const AGENT_ID = "agent_5001kj5hq22sem2awp9ye76knfc9";
+    const WS_URL = `wss://api.elevenlabs.io/v1/convai/conversation?agent_id=${AGENT_ID}`;
+
+    const messages = document.querySelector("#messages");
+    const form = document.querySelector("#chatForm");
+    const input = document.querySelector("#userInput");
+    const sendButton = document.querySelector("#sendButton");
+    const resetButton = document.querySelector("#resetButton");
+    const status = document.querySelector("#status");
+    const statusText = document.querySelector("#statusText");
+
+    let socket = null;
+    let connected = false;
+    let typingBubble = null;
+
+    function setStatus(state, text) {
+      status.dataset.state = state;
+      statusText.textContent = text;
+    }
+
+    function addMessage(role, text) {
+      const bubble = document.createElement("div");
+      bubble.className = `message ${role}`;
+      bubble.textContent = text;
+      messages.appendChild(bubble);
+      messages.scrollTop = messages.scrollHeight;
+      return bubble;
+    }
+
+    function showTyping() {
+      hideTyping();
+      typingBubble = addMessage("bot typing", "Le support ecrit");
+    }
+
+    function hideTyping() {
+      if (typingBubble) {
+        typingBubble.remove();
+        typingBubble = null;
+      }
+    }
+
+    function connect() {
+      if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
+        return Promise.resolve();
+      }
+
+      setStatus("idle", "Connexion...");
+      sendButton.disabled = true;
+
+      return new Promise((resolve, reject) => {
+        socket = new WebSocket(WS_URL);
+
+        socket.addEventListener("open", () => {
+          connected = true;
+          setStatus("ready", "En ligne");
+          sendButton.disabled = false;
+
+          socket.send(JSON.stringify({
+            type: "conversation_initiation_client_data",
+            conversation_config_override: {
+              conversation: {
+                text_only: true
+              }
+            }
+          }));
+
+          resolve();
+        });
+
+        socket.addEventListener("message", (event) => {
+          let data;
+
+          try {
+            data = JSON.parse(event.data);
+          } catch {
+            return;
+          }
+
+          if (data.type === "ping") {
+            socket.send(JSON.stringify({
+              type: "pong",
+              event_id: data.ping_event?.event_id
+            }));
+            return;
+          }
+
+          if (data.type === "agent_response" || data.type === "agent_response_event") {
+            const text = data.agent_response_event?.agent_response || data.agent_response;
+            if (text) {
+              hideTyping();
+              addMessage("bot", text);
+            }
+          }
+
+          if (data.type === "interruption") {
+            hideTyping();
+          }
+
+          if (data.type === "conversation_initiation_metadata") {
+            setStatus("ready", "En ligne");
+          }
+        });
+
+        socket.addEventListener("close", () => {
+          connected = false;
+          hideTyping();
+          setStatus("idle", "Deconnecte");
+          sendButton.disabled = false;
+        });
+
+        socket.addEventListener("error", () => {
+          connected = false;
+          hideTyping();
+          setStatus("error", "Erreur");
+          sendButton.disabled = false;
+          reject(new Error("Impossible de se connecter a l'agent."));
+        });
+      });
+    }
+
+    async function sendMessage(text) {
+      addMessage("user", text);
+      input.value = "";
+      showTyping();
+
+      try {
+        await connect();
+        socket.send(JSON.stringify({
+          type: "user_message",
+          text
+        }));
+      } catch {
+        hideTyping();
+        addMessage("system", "Connexion impossible. Verifiez que l'agent est public et que l'authentification du widget est desactivee.");
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+
+      if (!text) {
+        return;
+      }
+
+      sendMessage(text);
+    });
+
+    resetButton.addEventListener("click", () => {
+      if (socket) {
+        socket.close();
+      }
+
+      messages.innerHTML = "";
+      addMessage("bot", "Bonjour, je suis l'assistant support Ubefone non officiel. Comment puis-je vous aider ?");
+      setStatus("idle", "Pret");
+      input.focus();
+    });
+
+    addMessage("bot", "Bonjour, je suis l'assistant support Ubefone non officiel. Comment puis-je vous aider ?");
+  </script>
+</body>
+</html>
